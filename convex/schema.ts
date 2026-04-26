@@ -54,6 +54,8 @@ export default defineSchema({
     activityName: v.string(), // Misal: "Lari Pagi", "Gym"
     duration: v.number(), // dalam menit
     caloriesBurned: v.number(),
+    location: v.optional(v.string()), // Format: 'Lat, Lng' atau hasil perpaduan
+    routeCoords: v.optional(v.array(v.object({ latitude: v.number(), longitude: v.number() }))),
     timestamp: v.number(),
   }).index("by_user", ["userId"]),
 });

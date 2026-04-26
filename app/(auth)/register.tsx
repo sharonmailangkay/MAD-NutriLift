@@ -10,6 +10,11 @@ export default function RegisterScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [age, setAge] = useState('');
+  const [weight, setWeight] = useState('');
+  const [height, setHeight] = useState('');
+  const [activityLevel, setActivityLevel] = useState('sedentary');
+  const [healthGoal, setHealthGoal] = useState('Lose Weight');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   
@@ -18,18 +23,32 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!name || !email || !password) {
-      Alert.alert('Error', 'Silakan isi semua kolom');
+      Alert.alert('Error', 'Silakan isi kolom utama (Nama, Email, Password)');
       return;
     }
     
     setLoading(true);
     try {
-      await register({ name, email, password });
+      await register({ 
+        name, 
+        email, 
+        password,
+        age: age ? parseInt(age) : undefined,
+        weight: weight ? parseFloat(weight) : undefined,
+        height: height ? parseFloat(height) : undefined,
+        activityLevel,
+        healthGoals: [healthGoal]
+      });
       Alert.alert('Berhasil', 'Akun berhasil dibuat!', [
         { text: 'Login Sekarang', onPress: () => router.push('/(auth)/login') }
       ]);
     } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'Terjadi kesalahan');
+      let errorMessage = 'Terjadi kesalahan';
+      if (error instanceof Error) {
+        const match = error.message.match(/Uncaught Error: (.*)\n/);
+        errorMessage = match ? match[1] : error.message;
+      }
+      Alert.alert('Gagal Daftar', errorMessage);
     } finally {
       setLoading(false);
     }
@@ -103,6 +122,82 @@ export default function RegisterScreen() {
                   color="rgba(255,255,255,0.7)" 
                 />
               </TouchableOpacity>
+            </View>
+
+            <View style={styles.sectionDivider}>
+              <Text style={styles.sectionSubtitle}>Profil Kesehatan (Opsional)</Text>
+            </View>
+
+            <View style={styles.rowInputs}>
+              <View style={[styles.inputContainer, { flex: 1, marginRight: 8 }]}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Umur"
+                  placeholderTextColor="rgba(255,255,255,0.6)"
+                  value={age}
+                  onChangeText={setAge}
+                  keyboardType="numeric"
+                />
+              </View>
+              <View style={[styles.inputContainer, { flex: 1, marginRight: 8 }]}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="BB (kg)"
+                  placeholderTextColor="rgba(255,255,255,0.6)"
+                  value={weight}
+                  onChangeText={setWeight}
+                  keyboardType="numeric"
+                />
+              </View>
+              <View style={[styles.inputContainer, { flex: 1 }]}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="TB (cm)"
+                  placeholderTextColor="rgba(255,255,255,0.6)"
+                  value={height}
+                  onChangeText={setHeight}
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+
+            <Text style={styles.label}>Apa Sasaran Anda?</Text>
+            <View style={styles.goalGrid}>
+              {[
+                { id: 'Lose Weight', label: 'Turunkan BB' },
+                { id: 'Maintain Weight', label: 'Jaga BB' },
+                { id: 'Gain Weight', label: 'Tambah BB' },
+                { id: 'Bulking', label: 'Bulking' }
+              ].map((goal) => (
+                <TouchableOpacity
+                  key={goal.id}
+                  style={[styles.goalItem, healthGoal === goal.id && styles.goalItemActive]}
+                  onPress={() => setHealthGoal(goal.id)}
+                >
+                  <Text style={[styles.goalText, healthGoal === goal.id && styles.goalTextActive]}>
+                    {goal.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={styles.label}>Tingkat Aktivitas</Text>
+            <View style={styles.activityRow}>
+              {[
+                { id: 'sedentary', label: 'Jarang' },
+                { id: 'active', label: 'Aktif' },
+                { id: 'very_active', label: 'Sangat Aktif' }
+              ].map((level) => (
+                <TouchableOpacity
+                  key={level.id}
+                  style={[styles.activityItem, activityLevel === level.id && styles.activityItemActive]}
+                  onPress={() => setActivityLevel(level.id)}
+                >
+                  <Text style={[styles.activityText, activityLevel === level.id && styles.activityTextActive]}>
+                    {level.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
             <TouchableOpacity 
@@ -220,5 +315,78 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     textDecorationLine: 'underline',
+  },
+  sectionDivider: {
+    marginTop: 20,
+    marginBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.2)',
+    paddingBottom: 5,
+  },
+  sectionSubtitle: {
+    color: '#D1FAE5',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  rowInputs: {
+    flexDirection: 'row',
+    marginBottom: 10,
+  },
+  label: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 15,
+    marginBottom: 10,
+  },
+  goalGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  goalItem: {
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  goalItemActive: {
+    backgroundColor: '#fff',
+    borderColor: '#fff',
+  },
+  goalText: {
+    color: '#fff',
+    fontSize: 13,
+  },
+  goalTextActive: {
+    color: '#064E3B',
+    fontWeight: 'bold',
+  },
+  activityRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  activityItem: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  activityItemActive: {
+    backgroundColor: '#fff',
+    borderColor: '#fff',
+  },
+  activityText: {
+    color: '#fff',
+    fontSize: 13,
+  },
+  activityTextActive: {
+    color: '#064E3B',
+    fontWeight: 'bold',
   },
 });

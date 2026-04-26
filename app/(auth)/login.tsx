@@ -34,7 +34,13 @@ export default function LoginScreen() {
         router.replace('/(tabs)');
       }
     } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'Email atau kata sandi salah');
+      let errorMessage = 'Email atau kata sandi salah';
+      if (error instanceof Error) {
+        // Membersihkan format error dari server Convex (mengambil pesan "Email atau kata sandi salah" saja)
+        const match = error.message.match(/Uncaught Error: (.*)\n/);
+        errorMessage = match ? match[1] : error.message;
+      }
+      Alert.alert('Gagal Masuk', errorMessage);
     } finally {
       setLoading(false);
     }

@@ -9,8 +9,10 @@
  */
 
 import type * as activities from "../activities.js";
+import type * as ai from "../ai.js";
 import type * as food from "../food.js";
 import type * as reminders from "../reminders.js";
+import type * as seed from "../seed.js";
 import type * as users from "../users.js";
 
 import type {
@@ -21,8 +23,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   activities: typeof activities;
+  ai: typeof ai;
   food: typeof food;
   reminders: typeof reminders;
+  seed: typeof seed;
   users: typeof users;
 }>;
 

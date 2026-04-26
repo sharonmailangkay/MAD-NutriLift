@@ -94,8 +94,12 @@ export default function HomeScreen() {
           <View style={styles.dashboardCard}>
             <View style={styles.dashboardRow}>
               <View style={styles.statCenter}>
-                <Text style={styles.mainStatValue}>{netCalories}</Text>
-                <Text style={styles.mainStatLabel}>Net Kalori</Text>
+                <Text style={styles.mainStatValue}>
+                   {netCalories < 0 ? Math.abs(netCalories) : netCalories}
+                </Text>
+                <Text style={styles.mainStatLabel}>
+                   {netCalories < 0 ? 'Defisit Kalori' : 'Net Kalori'}
+                </Text>
               </View>
               <View style={styles.divider} />
               <View style={styles.statCenter}>
@@ -127,12 +131,12 @@ export default function HomeScreen() {
               { title: 'Catat Makan', icon: 'food-apple', lib: 'MaterialCommunityIcons', route: '/food-log' },
               { title: 'Catat Latihan', icon: 'directions-run', lib: 'MaterialIcons', route: '/activity-log' },
               { title: 'Pengingat', icon: 'notifications', lib: 'Ionicons', route: '/reminders' },
-              { title: 'Tanya AI', icon: 'psychology', lib: 'MaterialIcons', route: null },
+              { title: 'Tanya AI', icon: 'psychology', lib: 'MaterialIcons', route: '/tanya-ai' },
             ].map((btn, idx) => (
               <TouchableOpacity 
                 key={idx}
                 style={styles.actionButton}
-                onPress={() => btn.route ? router.push(btn.route as any) : Alert.alert("Sharon AI", "Sharon sedang meramu rekomendasi untukmu...")}
+                onPress={() => btn.route ? router.push(btn.route as any) : Alert.alert("NutriKuy", "NutriKuy sedang meramu rekomendasi untukmu...")}
               >
                 <LinearGradient
                   colors={['#065F46', '#064E3B']}

@@ -48,60 +48,58 @@ export default function FoodLogScreen() {
   const convexFoodDictionary = useQuery(api.food.getAllFoodItems) || [];
 
   // LOGIKA SMART CALCULATION (Auto-Fill & Portion Detection)
-  useEffect(() => {
-    const searchFood = () => {
-      const lowerName = foodName.toLowerCase().trim();
-      if (lowerName.length < 2 || convexFoodDictionary.length === 0) {
-        setDetectedFood(null);
-        return;
-      }
-      
-      // 1. Deteksi Porsi dari Teks
-      const portionMatch = lowerName.match(/(\d+(?:\.\d+)?)/);
-      let currentPortion = parseFloat(portion) || 1;
-      
-      if (portionMatch && portionMatch[1]) {
-        currentPortion = Math.round(parseFloat(portionMatch[1]));
-        if (currentPortion < 1) currentPortion = 1;
-        setPortion(currentPortion.toString());
-      }
+  const handleSearchClick = () => {
+    const lowerName = foodName.toLowerCase().trim();
+    if (lowerName.length < 2 || convexFoodDictionary.length === 0) {
+      setDetectedFood(null);
+      Alert.alert('Terlalu Pendek', 'Ketikkan nama makanan minimal 2 huruf.');
+      return;
+    }
+    
+    // 1. Deteksi Porsi dari Teks
+    const portionMatch = lowerName.match(/(\d+(?:\.\d+)?)/);
+    let currentPortion = parseFloat(portion) || 1;
+    
+    if (portionMatch && portionMatch[1]) {
+      currentPortion = Math.round(parseFloat(portionMatch[1]));
+      if (currentPortion < 1) currentPortion = 1;
+      setPortion(currentPortion.toString());
+    }
 
-      // 2. Cari di Kamus Makanan Convex (Mencari match paling spesifik dulu)
-      // Kita sorting berdasarkan panjang nama agar 'nasi goreng' diprioritaskan daripada 'nasi'
-      const sortedDictionary = [...convexFoodDictionary].sort((a, b) => b.name.length - a.name.length);
-      
-      let foundData = null;
-      let foundName = null;
+    // 2. Cari di Kamus Makanan Convex (Mencari match paling spesifik dulu)
+    // Kita sorting berdasarkan panjang nama agar 'nasi goreng' diprioritaskan daripada 'nasi'
+    const sortedDictionary = [...convexFoodDictionary].sort((a, b) => b.name.length - a.name.length);
+    
+    let foundData = null;
+    let foundName = null;
 
-      for (const item of sortedDictionary) {
-        const key = item.name.toLowerCase();
-        // Jika input mengandung nama makanan, atau input adalah awalan dari nama makanan
-        if (lowerName.includes(key) || (lowerName.length >= 3 && key.startsWith(lowerName))) {
-          foundData = item;
-          foundName = item.name;
-          break;
-        }
+    for (const item of sortedDictionary) {
+      const key = item.name.toLowerCase();
+      // Jika input mengandung nama makanan, atau input adalah awalan dari nama makanan
+      if (lowerName.includes(key) || (lowerName.length >= 3 && key.startsWith(lowerName))) {
+        foundData = item;
+        foundName = item.name;
+        break;
       }
+    }
 
-      if (foundData) {
-        setBaseNutrients({
-          cal: foundData.cal,
-          prot: foundData.prot,
-          carb: foundData.carb,
-          fat: foundData.fat
-        });
-        setDetectedFood(foundName);
-        setCalories(Math.round(foundData.cal * currentPortion).toString());
-        setProtein((foundData.prot * currentPortion).toFixed(1));
-        setCarbs((foundData.carb * currentPortion).toFixed(1));
-        setFat((foundData.fat * currentPortion).toFixed(1));
-      } else {
-        setDetectedFood(null);
-      }
-    };
-
-    searchFood();
-  }, [foodName, convexFoodDictionary]);
+    if (foundData) {
+      setBaseNutrients({
+        cal: foundData.cal,
+        prot: foundData.prot,
+        carb: foundData.carb,
+        fat: foundData.fat
+      });
+      setDetectedFood(foundName);
+      setCalories(Math.round(foundData.cal * currentPortion).toString());
+      setProtein((foundData.prot * currentPortion).toFixed(1));
+      setCarbs((foundData.carb * currentPortion).toFixed(1));
+      setFat((foundData.fat * currentPortion).toFixed(1));
+    } else {
+      setDetectedFood(null);
+      Alert.alert('Tidak Ditemukan', 'Makanan tidak ada di database, silakan isi kalori manual.');
+    }
+  };
 
   // Update tampilan saat porsi diubah secara manual via tombol/input porsi
   useEffect(() => {
@@ -177,10 +175,14 @@ export default function FoodLogScreen() {
               <Ionicons name="search" size={20} color="#10B981" style={styles.icon} />
               <TextInput
                 style={styles.input}
-                placeholder="Misal: 2 porsi Nasi Goreng atau Dada Ayam..."
+                placeholder="Misal: 2 porsi Nasi Goreng..."
                 value={foodName}
                 onChangeText={setFoodName}
+                onSubmitEditing={handleSearchClick}
               />
+              <TouchableOpacity onPress={handleSearchClick} style={styles.searchButton}>
+                <Text style={styles.searchButtonText}>CARI</Text>
+              </TouchableOpacity>
             </View>
             {detectedFood && (
               <View style={styles.detectedBadge}>
@@ -404,5 +406,17 @@ const styles = StyleSheet.create({
   detectedText: {
     fontSize: 12,
     color: '#065F46',
+  },
+  searchButton: {
+    backgroundColor: '#D1FAE5',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginLeft: 10,
+  },
+  searchButtonText: {
+    color: '#065F46',
+    fontWeight: 'bold',
+    fontSize: 12,
   },
 });

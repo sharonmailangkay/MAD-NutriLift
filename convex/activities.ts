@@ -12,6 +12,8 @@ export const addActivity = mutation({
     activityName: v.string(),
     duration: v.number(),
     caloriesBurned: v.number(),
+    location: v.optional(v.string()),
+    routeCoords: v.optional(v.array(v.object({ latitude: v.number(), longitude: v.number() }))),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("activities", {
@@ -32,6 +34,18 @@ export const getTodayActivities = query({
       .query("activities")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
       .filter((q) => q.gte(q.field("timestamp"), startOfDay))
+      .collect();
+  },
+});
+
+// Ambil SELURUH riwayat aktivitas user (Untuk Tab History/Grafik)
+export const getAllActivities = query({
+  args: { userId: v.id("users") },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("activities")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .order("desc") // Paling baru di atas
       .collect();
   },
 });

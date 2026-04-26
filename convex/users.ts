@@ -6,6 +6,11 @@ export const register = mutation({
     name: v.string(),
     email: v.string(),
     password: v.string(),
+    age: v.optional(v.number()),
+    weight: v.optional(v.number()),
+    height: v.optional(v.number()),
+    activityLevel: v.optional(v.string()),
+    healthGoals: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
@@ -21,6 +26,11 @@ export const register = mutation({
       name: args.name,
       email: args.email,
       password: args.password,
+      age: args.age,
+      weight: args.weight,
+      height: args.height,
+      activityLevel: args.activityLevel,
+      healthGoals: args.healthGoals,
       createdAt: Date.now(),
     });
 

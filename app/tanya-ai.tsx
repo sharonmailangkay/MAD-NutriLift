@@ -102,18 +102,14 @@ export default function TanyaAIScreen() {
     const isAI = item.sender === 'ai';
     return (
       <View style={[styles.messageContainer, isAI ? styles.aiContainer : styles.userContainer]}>
-        {isAI && (
+        {isAI ? (
           <View style={styles.aiAvatar}>
             <MaterialIcons name="psychology" size={20} color="#fff" />
           </View>
-        )}
+        ) : null}
         <View style={[styles.bubble, isAI ? styles.aiBubble : styles.userBubble]}>
-          <Text style={[styles.messageText, isAI ? styles.aiText : styles.userText]}>
-            {item.text}
-          </Text>
-          <Text style={styles.timestampText}>
-            {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-          </Text>
+          <Text style={[styles.messageText, isAI ? styles.aiText : styles.userText]}>{item.text}</Text>
+          <Text style={styles.timestampText}>{new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
         </View>
       </View>
     );
